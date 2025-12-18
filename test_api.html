@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR System API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success { background: #d4edda; color: #155724; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>HR Management System API Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Employee Registration</h3>
+        <input type="text" id="firstName" placeholder="First Name" value="John">
+        <input type="text" id="lastName" placeholder="Last Name" value="Doe">
+        <input type="email" id="email" placeholder="Email" value="john.doe@example.com">
+        <input type="password" id="password" placeholder="Password" value="password123">
+        <input type="tel" id="phone" placeholder="Phone" value="1234567890">
+        <input type="text" id="address" placeholder="Address" value="123 Main St">
+        <button onclick="registerEmployee()">Register Employee</button>
+        <div id="registerResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. Employee Login</h3>
+        <input type="email" id="loginEmail" placeholder="Email" value="john.doe@example.com">
+        <input type="password" id="loginPassword" placeholder="Password" value="password123">
+        <button onclick="loginEmployee()">Login Employee</button>
+        <div id="loginResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. Check In/Out (Employee must be logged in)</h3>
+        <input type="time" id="checkInTime" placeholder="Check-in Time">
+        <button onclick="checkIn()">Check In</button>
+        <input type="time" id="checkOutTime" placeholder="Check-out Time">
+        <button onclick="checkOut()">Check Out</button>
+        <div id="attendanceResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>4. Submit Leave Request (Employee must be logged in)</h3>
+        <input type="date" id="startDate" placeholder="Start Date">
+        <input type="date" id="endDate" placeholder="End Date">
+        <select id="leaveType">
+            <option value="SICK">Sick Leave</option>
+            <option value="VACATION">Vacation</option>
+            <option value="PERSONAL">Personal</option>
+            <option value="EMERGENCY">Emergency</option>
+        </select>
+        <input type="text" id="reason" placeholder="Reason" value="Need time off">
+        <button onclick="submitLeaveRequest()">Submit Leave Request</button>
+        <div id="leaveResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>5. View Employee Attendance</h3>
+        <button onclick="viewAttendance()">View My Attendance</button>
+        <div id="viewAttendanceResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>6. View Employee Leave Requests</h3>
+        <button onclick="viewLeaveRequests()">View My Leave Requests</button>
+        <div id="viewLeaveResult" class="result"></div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        const API_BASE = 'http://localhost:8080/api';
+
+        async function registerEmployee() {
+            const userData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                hireDate: new Date().toISOString().split('T')[0]
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/employee/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                const result = await response.json();
+                
+                const resultDiv = document.getElementById('registerResult');
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `✅ Employee registered successfully! ID: ${result.user.id}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ Registration failed: ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('registerResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('registerResult').className = 'result error';
+            }
+        }
+
+        async function loginEmployee() {
+            const credentials = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/employee/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(credentials)
+                });
+                const result = await response.json();
+                
+                const resultDiv = document.getElementById('loginResult');
+                if (result.success) {
+                    currentUser = result.user;
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `✅ Login successful! Welcome ${result.user.firstName} ${result.user.lastName} (ID: ${result.user.id})`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ Login failed: ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('loginResult').className = 'result error';
+            }
+        }
+
+        async function checkIn() {
+            if (!currentUser) {
+                document.getElementById('attendanceResult').innerHTML = '❌ Please login first';
+                document.getElementById('attendanceResult').className = 'result error';
+                return;
+            }
+
+            const timeData = {};
+            const checkInTime = document.getElementById('checkInTime').value;
+            if (checkInTime) {
+                timeData.checkInTime = checkInTime;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/attendance/checkin/${currentUser.id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(timeData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('attendanceResult').className = 'result success';
+                    document.getElementById('attendanceResult').innerHTML = `✅ Checked in successfully at ${result.checkIn}`;
+                } else {
+                    document.getElementById('attendanceResult').className = 'result error';
+                    document.getElementById('attendanceResult').innerHTML = '❌ Check-in failed (may already be checked in today)';
+                }
+            } catch (error) {
+                document.getElementById('attendanceResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('attendanceResult').className = 'result error';
+            }
+        }
+
+        async function checkOut() {
+            if (!currentUser) {
+                document.getElementById('attendanceResult').innerHTML = '❌ Please login first';
+                document.getElementById('attendanceResult').className = 'result error';
+                return;
+            }
+
+            const timeData = {};
+            const checkOutTime = document.getElementById('checkOutTime').value;
+            if (checkOutTime) {
+                timeData.checkOutTime = checkOutTime;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/attendance/checkout/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(timeData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('attendanceResult').className = 'result success';
+                    document.getElementById('attendanceResult').innerHTML = `✅ Checked out successfully at ${result.checkOut}`;
+                } else {
+                    document.getElementById('attendanceResult').className = 'result error';
+                    document.getElementById('attendanceResult').innerHTML = '❌ Check-out failed (may not be checked in)';
+                }
+            } catch (error) {
+                document.getElementById('attendanceResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('attendanceResult').className = 'result error';
+            }
+        }
+
+        async function submitLeaveRequest() {
+            if (!currentUser) {
+                document.getElementById('leaveResult').innerHTML = '❌ Please login first';
+                document.getElementById('leaveResult').className = 'result error';
+                return;
+            }
+
+            const requestData = {
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                leaveType: document.getElementById('leaveType').value,
+                reason: document.getElementById('reason').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/leave-requests/employee/${currentUser.id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('leaveResult').className = 'result success';
+                    document.getElementById('leaveResult').innerHTML = `✅ Leave request submitted successfully! Status: ${result.status}`;
+                } else {
+                    document.getElementById('leaveResult').className = 'result error';
+                    document.getElementById('leaveResult').innerHTML = '❌ Leave request failed';
+                }
+            } catch (error) {
+                document.getElementById('leaveResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('leaveResult').className = 'result error';
+            }
+        }
+
+        async function viewAttendance() {
+            if (!currentUser) {
+                document.getElementById('viewAttendanceResult').innerHTML = '❌ Please login first';
+                document.getElementById('viewAttendanceResult').className = 'result error';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/attendance/employee/${currentUser.id}`);
+                const result = await response.json();
+                
+                document.getElementById('viewAttendanceResult').className = 'result success';
+                document.getElementById('viewAttendanceResult').innerHTML = `✅ Found ${result.length} attendance records:<br>` + 
+                    result.map(r => `Date: ${r.date}, In: ${r.checkIn || 'N/A'}, Out: ${r.checkOut || 'N/A'}, Status: ${r.status}`).join('<br>');
+            } catch (error) {
+                document.getElementById('viewAttendanceResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('viewAttendanceResult').className = 'result error';
+            }
+        }
+
+        async function viewLeaveRequests() {
+            if (!currentUser) {
+                document.getElementById('viewLeaveResult').innerHTML = '❌ Please login first';
+                document.getElementById('viewLeaveResult').className = 'result error';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/leave-requests/employee/${currentUser.id}`);
+                const result = await response.json();
+                
+                document.getElementById('viewLeaveResult').className = 'result success';
+                document.getElementById('viewLeaveResult').innerHTML = `✅ Found ${result.length} leave requests:<br>` + 
+                    result.map(r => `${r.startDate} to ${r.endDate}, Type: ${r.leaveType}, Status: ${r.status}, Reason: ${r.reason}`).join('<br>');
+            } catch (error) {
+                document.getElementById('viewLeaveResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('viewLeaveResult').className = 'result error';
+            }
+        }
+
+        // Set default dates
+        document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('endDate').value = tomorrow.toISOString().split('T')[0];
+    </script>
+</body>
+</html>

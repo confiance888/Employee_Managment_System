@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admins</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Administrators</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <button id="loadAdminsBtn">Load Admins</button>
+    <table id="adminsTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Add / Edit Admin</h2>
+    <form id="adminForm">
+        <input type="hidden" id="adminId">
+        <label>Username: <input type="text" id="adminUsername" required></label>
+        <label>Password: <input type="password" id="adminPassword" required></label>
+        <label>Email: <input type="email" id="adminEmail" required></label>
+        <label>Role: <input type="text" id="adminRole"></label>
+        <button type="submit">Submit</button>
+        <button type="button" id="resetAdminFormBtn">Reset</button>
+    </form>
+</main>
+
+<script src="admins.js"></script>
+</body>
+</html>

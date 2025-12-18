@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #5a6268;
+        }
+        .success { background-color: #28a745; }
+        .danger { background-color: #dc3545; }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Payroll API Test</h1>
+    
+    <div class="container">
+        <h2>API Endpoints Test</h2>
+        <button onclick="testGetPayrolls()">Get All Payrolls</button>
+        <button onclick="testGetEmployees()">Get All Employees</button>
+        <button onclick="testCreatePayroll()" class="success">Create Test Payroll</button>
+        <button onclick="testUpdateStatus()" class="success">Update Status to PAID</button>
+        <button onclick="testDeletePayroll()" class="danger">Delete Test Payroll</button>
+    </div>
+    
+    <div class="container">
+        <h2>Response:</h2>
+        <pre id="response">Click a button to test the API...</pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let testPayrollId = null;
+
+        function displayResponse(data) {
+            document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testGetPayrolls() {
+            try {
+                const response = await fetch(`${API_BASE}/payrolls`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({ error: error.message });
+            }
+        }
+
+        async function testGetEmployees() {
+            try {
+                const response = await fetch(`${API_BASE}/employees`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({ error: error.message });
+            }
+        }
+
+        async function testCreatePayroll() {
+            try {
+                // First get employees to use one for testing
+                const empResponse = await fetch(`${API_BASE}/employees`);
+                const employees = await empResponse.json();
+                
+                if (employees.length === 0) {
+                    displayResponse({ error: 'No employees found. Please create an employee first.' });
+                    return;
+                }
+
+                const testPayroll = {
+                    employee: { id: employees[0].id },
+                    payDate: '2024-01-15',
+                    amount: 5000.00,
+                    paymentMethod: 'Bank Transfer',
+                    status: 'UNPAID'
+                };
+
+                const response = await fetch(`${API_BASE}/payrolls`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testPayroll)
+                });
+                
+                const data = await response.json();
+                testPayrollId = data.id;
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({ error: error.message });
+            }
+        }
+
+        async function testUpdateStatus() {
+            if (!testPayrollId) {
+                displayResponse({ error: 'Please create a test payroll first' });
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/payrolls/${testPayrollId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify('PAID')
+                });
+                
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({ error: error.message });
+            }
+        }
+
+        async function testDeletePayroll() {
+            if (!testPayrollId) {
+                displayResponse({ error: 'Please create a test payroll first' });
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/payrolls/${testPayrollId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    displayResponse({ message: 'Payroll deleted successfully' });
+                    testPayrollId = null;
+                } else {
+                    displayResponse({ error: 'Failed to delete payroll' });
+                }
+            } catch (error) {
+                displayResponse({ error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>

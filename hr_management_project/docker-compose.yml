@@ -1,0 +1,41 @@
+version: '3.9'
+services:
+  backend:
+    build: ./backend
+    container_name: hr_backend
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hrdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    ports:
+      - "8080:8080"
+    networks:
+      - hrnet
+
+  frontend:
+    build: ./react-frontend
+    container_name: hr_frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - hrnet
+
+  postgres:
+    image: postgres:14
+    container_name: hr_postgres
+    environment:
+      POSTGRES_DB: hrdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - hrnet
+
+networks:
+  hrnet:
+    driver: bridge

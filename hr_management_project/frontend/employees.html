@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Employees</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <button id="loadEmployeesBtn">Load Employees</button>
+    <table id="employeesTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Hire Date</th>
+            <th>Department ID</th>
+            <th>Manager ID</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Add / Edit Employee</h2>
+    <form id="employeeForm">
+        <input type="hidden" id="employeeId" name="employeeId">
+        <label>First Name: <input type="text" id="firstName" name="firstName" required></label>
+        <label>Last Name: <input type="text" id="lastName" name="lastName" required></label>
+        <label>Email: <input type="email" id="email" name="email" required></label>
+        <label>Phone: <input type="text" id="phone" name="phone"></label>
+        <label>Hire Date: <input type="date" id="hireDate" name="hireDate"></label>
+        <label>Address: <input type="text" id="address" name="address"></label>
+        <label>Department ID: <input type="number" id="departmentId" name="departmentId"></label>
+        <label>Manager ID: <input type="number" id="managerId" name="managerId"></label>
+        <button type="submit">Submit</button>
+        <button type="button" id="resetFormBtn">Reset</button>
+    </form>
+</main>
+
+<script src="employees.js"></script>
+</body>
+</html>

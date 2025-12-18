@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Requests</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Leave Requests</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <button id="loadLeavesBtn">Load Leave Requests</button>
+    <table id="leaveRequestsTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Employee ID</th>
+            <th>Admin ID</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Add / Edit Leave Request</h2>
+    <form id="leaveForm">
+        <input type="hidden" id="leaveId">
+        <label>Employee ID: <input type="number" id="leaveEmployeeId" required></label>
+        <label>Admin ID: <input type="number" id="leaveAdminId"></label>
+        <label>Start Date: <input type="date" id="leaveStartDate" required></label>
+        <label>End Date: <input type="date" id="leaveEndDate" required></label>
+        <label>Leave Type: <input type="text" id="leaveType"></label>
+        <label>Status: <input type="text" id="leaveStatus"></label>
+        <label>Reason: <input type="text" id="leaveReason"></label>
+        <button type="submit">Submit</button>
+        <button type="button" id="resetLeaveFormBtn">Reset</button>
+    </form>
+</main>
+
+<script src="leaveRequests.js"></script>
+</body>
+</html>

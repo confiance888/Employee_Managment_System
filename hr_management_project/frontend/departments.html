@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Departments</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <button id="loadDepartmentsBtn">Load Departments</button>
+    <table id="departmentsTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Admin ID</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Add / Edit Department</h2>
+    <form id="departmentForm">
+        <input type="hidden" id="departmentId">
+        <label>Name: <input type="text" id="departmentName" required></label>
+        <label>Location: <input type="text" id="departmentLocation"></label>
+        <label>Admin ID: <input type="number" id="departmentAdminId"></label>
+        <button type="submit">Submit</button>
+        <button type="button" id="resetDepartmentFormBtn">Reset</button>
+    </form>
+</main>
+
+<script src="departments.js"></script>
+</body>
+</html>
